@@ -385,7 +385,14 @@ details p{padding:0 0 16px;color:var(--mute);max-width:62ch}
   /* Quando a página estiver no domínio, ENDPOINT recebe o URL do Google Apps Script que grava na folha do Drive,
      e PAY_URL o link de pagamento. Vazios, o formulário só mostra a confirmação (pré-visualização). */
   const ENDPOINT = '';
-  const PAY_URL = '';
+  const PAY_LANC = 'https://buy.stripe.com/fZu14p0PB4qhgrFgl4fQI01';   // 9,99 € até 8/12
+  const PAY_NORMAL = 'https://buy.stripe.com/3cI14p0PBcWN3ET4CmfQI00'; // 14,99 €
+  // O nome e o género seguem para o Stripe em client_reference_id (hex de "o|Nome" em UTF-8)
+  function refHex(gen, nome) { return Array.from(new TextEncoder().encode(gen + '|' + nome)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 200); }
+  function payUrl(gen, nome, email) {
+    const base = (new Date() <= LANCAMENTO_ATE) ? PAY_LANC : PAY_NORMAL;
+    return base + '?client_reference_id=' + refHex(gen, nome) + '&prefilled_email=' + encodeURIComponent(email);
+  }
   /* Vagas reais: VAGAS_TOTAIS é o máximo de recados que fazemos este Natal;
      VAGAS_USADAS é atualizado com o número real de pedidos pagos. */
   const VAGAS_TOTAIS = 150;
@@ -493,7 +500,6 @@ details p{padding:0 0 16px;color:var(--mute);max-width:62ch}
   const form = document.getElementById('pedido');
   const done = document.getElementById('done');
   const pay = document.getElementById('pay');
-  if (PAY_URL && pay) pay.href = PAY_URL;
 
   function mark(id, ok) { document.getElementById(id).classList.toggle('bad', !ok); return ok; }
 
@@ -507,7 +513,9 @@ details p{padding:0 0 16px;color:var(--mute);max-width:62ch}
     if (ENDPOINT) {
       try { await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: new FormData(form) }); } catch (err) { /* segue para o pagamento na mesma */ }
     }
-    document.getElementById('dn').textContent = (document.querySelector('input[name=genero]:checked').value === 'a' ? 'da ' : 'do ') + nome.value.trim();
+    const gen = document.querySelector('input[name=genero]:checked').value;
+    document.getElementById('dn').textContent = (gen === 'a' ? 'da ' : 'do ') + nome.value.trim();
+    if (pay) pay.href = payUrl(gen, nome.value.trim(), email.value.trim());
     form.style.display = 'none';
     done.style.display = 'block';
     done.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
