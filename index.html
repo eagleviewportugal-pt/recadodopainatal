@@ -101,9 +101,9 @@ p{margin:0}
 @media(max-width:820px){.hgrid{grid-template-columns:1fr}.env{max-width:380px;order:-1}}
 </style>
 <canvas id="snow" aria-hidden="true"></canvas>
-<a class="dock" id="dock" href="#pedir"><span><b class="pr">9,99 €</b> <small id="dockT">preço de lançamento</small></span><span class="go2">Encomendar</span></a>
+<a class="dock" id="dock" href="#pedir"><span><b class="pr">9,99 €</b> <small id="dockT">pedidos até 23/12</small></span><span class="go2">Encomendar</span></a>
 <div class="bar" role="note"><div class="wrap">
-  <span id="barMsg"><b>Preço de lançamento 9,99 €</b> até 8 de dezembro</span>
+  <span id="barMsg"><b>Últimos dias:</b> os pedidos fecham a 23 de dezembro</span>
   <span class="t" id="barT">--</span>
   <a href="#pedir">Encomendar</a>
 </div></div>
@@ -128,12 +128,6 @@ p{margin:0}
           <small class="prnote">Recebes o vídeo por email</small>
         </div>
         <div class="clock" aria-live="polite">
-          <div class="ladder" id="ladder">
-            <div class="now"><small>Hoje</small><b>9,99 €</b></div>
-            <div class="arrow" aria-hidden="true">→</div>
-            <div class="later"><small>A partir de 9 de dezembro</small><b>14,99 €</b></div>
-            <div class="save">Poupas 5 €</div>
-          </div>
           <p class="cl-t" id="clT">Os pedidos fecham a 23 de dezembro</p>
           <div class="cl-n"><span><b id="cd">--</b>dias</span><span><b id="ch">--</b>horas</span><span><b id="cm">--</b>min</span><span><b id="cs">--</b>seg</span></div>
           <p class="cl-v" id="vagas"></p>
@@ -386,25 +380,20 @@ details p{padding:0 0 16px;color:var(--mute);max-width:62ch}
   /* Quando a página estiver no domínio, ENDPOINT recebe o URL do Google Apps Script que grava na folha do Drive,
      e PAY_URL o link de pagamento. Vazios, o formulário só mostra a confirmação (pré-visualização). */
   const ENDPOINT = '';
-  const PAY_LANC = 'https://buy.stripe.com/fZu14p0PB4qhgrFgl4fQI01';   // 9,99 € até 8/12
-  const PAY_NORMAL = 'https://buy.stripe.com/3cI14p0PBcWN3ET4CmfQI00'; // 14,99 €
+  const PAY = 'https://buy.stripe.com/fZu14p0PB4qhgrFgl4fQI01';   // 9,99 €
   // O nome e o género seguem para o Stripe em client_reference_id (hex de "o|Nome" em UTF-8)
   function refHex(gen, nome) { return Array.from(new TextEncoder().encode(gen + '|' + nome)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 200); }
   function payUrl(gen, nome, email) {
-    const base = (new Date() <= LANCAMENTO_ATE) ? PAY_LANC : PAY_NORMAL;
-    return base + '?client_reference_id=' + refHex(gen, nome) + '&prefilled_email=' + encodeURIComponent(email);
+    return PAY + '?client_reference_id=' + refHex(gen, nome) + '&prefilled_email=' + encodeURIComponent(email);
   }
   /* Vagas reais: VAGAS_TOTAIS é o máximo de recados que fazemos este Natal;
      VAGAS_USADAS é atualizado com o número real de pedidos pagos. */
   const VAGAS_TOTAIS = 150;
   const VAGAS_USADAS = 0;
   const FECHO = new Date(2026, 11, 23, 23, 59, 59);
-  /* Preço de lançamento real: até esta data 9,99 €, depois passa a 14,99 € e fica. Não se prolonga. */
-  const LANCAMENTO_ATE = new Date(2026, 11, 8, 23, 59, 59);
-  const lanc = new Date() <= LANCAMENTO_ATE;
-  const preco = lanc ? '9,99 €' : '14,99 €';
+  const preco = '9,99 €';
   document.querySelectorAll('.pr').forEach(e => e.textContent = preco);
-  document.querySelectorAll('.prnote').forEach(e => e.textContent = lanc ? 'Preço de lançamento até 8 de dezembro. Depois passa a 14,99 €.' : 'Recebes o vídeo por email');
+  document.querySelectorAll('.prnote').forEach(e => e.textContent = 'Recebes o vídeo por email');
 
   const ul = document.getElementById('ul');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -422,21 +411,13 @@ details p{padding:0 0 16px;color:var(--mute);max-width:62ch}
     document.getElementById('ch').textContent = pad(t.h);
     document.getElementById('cm').textContent = pad(t.m);
     document.getElementById('cs').textContent = pad(t.sc);
-    const lanc = now <= LANCAMENTO_ATE;
-    const ref = lanc ? LANCAMENTO_ATE : FECHO;
-    const r = fmt(Math.max(0, ref - now));
+    const r = t;
     document.getElementById('barT').textContent = (r.d ? r.d + 'd ' : '') + pad(r.h) + 'h ' + pad(r.m) + 'm ' + pad(r.sc) + 's';
-    document.getElementById('barMsg').innerHTML = lanc
-      ? '<b>Preço de lançamento 9,99 €</b> até 8 de dezembro, depois 14,99 €'
-      : '<b>Últimos dias:</b> os pedidos fecham a 23 de dezembro';
+    document.getElementById('barMsg').innerHTML = '<b>Últimos dias:</b> os pedidos fecham a 23 de dezembro';
     const urg = document.getElementById('urg');
-    if (urg) urg.textContent = lanc
-      ? `O preço de lançamento acaba em ${r.d ? r.d + ' dias e ' : ''}${r.h} horas. Depois passa a 14,99 €.`
-      : `Faltam ${t.d} dias para fecharmos os pedidos de Natal.`;
+    if (urg) urg.textContent = `Faltam ${t.d} dias para fecharmos os pedidos de Natal.`;
     const dt =document.getElementById('dockT');
-    if (dt) dt.textContent = lanc ? 'acaba em ' + (r.d ? r.d + 'd ' : '') + pad(r.h) + 'h ' + pad(r.m) + 'm' : 'fecha a 23/12 · faltam ' + t.d + ' dias';
-    const ld = document.getElementById('ladder');
-    if (ld && !lanc) ld.style.display = 'none';
+    if (dt) dt.textContent = 'fecha a 23/12 · faltam ' + t.d + ' dias';
   }
   tick(); setInterval(tick, 1000);
   const dock = document.getElementById('dock'), hero = document.querySelector('.hero'), pedir = document.getElementById('pedir');
