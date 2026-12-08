@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedido recebido · Recado do Pai Natal</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Besley:wght@400&family=Albert+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:#9e1b24;--red2:#7c121a;--bg:light-dark(#ffffff,#14100f);--ink:light-dark(#1b1515,#f3eeec);--mute:light-dark(#5f5654,#b9afac);--line:light-dark(#e7e1df,#3a3130)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Albert Sans",system-ui,sans-serif}
+.top{background:var(--red);color:#fff;padding:64px 22px 56px;text-align:center}
+.top h1{font-family:Besley,Georgia,serif;font-weight:400;font-size:clamp(32px,6vw,48px);line-height:1.1;margin:0 auto;max-width:640px}
+main{max-width:620px;margin:0 auto;padding:44px 22px 80px}
+ol{padding-left:22px;margin:0 0 28px}
+li{margin:0 0 12px;color:var(--mute)} b{color:var(--ink);font-weight:500}
+p{color:var(--mute);margin:0 0 14px}
+a{color:var(--red)}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:var(--red);color:#fff;font-weight:600;text-decoration:none;margin-top:10px}
+</style>
+</head>
+<body>
+<header class="top"><h1>Pedido recebido. O Pai Natal já tem a carta.</h1></header>
+<main>
+<ol>
+<li><b>Vais receber o recibo do pagamento</b> no teu email, enviado pela Stripe.</li>
+<li><b>O vídeo chega ao mesmo email</b>, normalmente em menos de dois dias. Os pedidos pagos até 23 de dezembro chegam até ao meio-dia de 24 de dezembro.</li>
+<li><b>Se não o vires,</b> espreita a pasta de spam ou de promoções.</li>
+</ol>
+<p>Alguma dúvida ou um nome escrito mal? Escreve para <a href="mailto:eagleviewportugal@gmail.com">eagleviewportugal@gmail.com</a> e tratamos disso.</p>
+<a class="btn" href="./">Voltar ao início</a>
+</main>
+<script>
+/* Conta a compra uma só vez por pagamento (o session_id vem da Stripe) */
+(function () {
+  var sid = new URLSearchParams(location.search).get('session_id') || '';
+  var k = 'rp_compra_' + sid;
+  var done = false; try { done = !!localStorage.getItem(k); } catch (e) {}
+  if (done) return;
+  var send = function () {
+    if (!window.rpTrack) return;
+    rpTrack('Purchase', { value: 9.99, currency: 'EUR' }, sid ? { eventID: sid } : undefined);
+    try { localStorage.setItem(k, '1'); } catch (e) {}
+  };
+  if (document.readyState === 'complete') send(); else addEventListener('load', send);
+})();
+</script>
+<script src="px.js"></script>
+</body>
+</html>

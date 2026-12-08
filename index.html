@@ -371,7 +371,7 @@ details p{padding:0 0 16px;color:var(--mute);max-width:62ch}
   <div class="wrap">
     <span>Recado do Pai Natal · Feito em Portugal</span>
     <span>Dúvidas: <a href="mailto:eagleviewportugal@gmail.com">eagleviewportugal@gmail.com</a></span>
-    <span><a href="termos.html">Termos e privacidade</a> · <a href="https://www.livroreclamacoes.pt/Inicio/" rel="noopener">Livro de Reclamações</a></span>
+    <span><a href="termos.html">Termos e privacidade</a> · <a href="#" onclick="window.rpCookies&&rpCookies();return false">Cookies</a> · <a href="https://www.livroreclamacoes.pt/Inicio/" rel="noopener">Livro de Reclamações</a></span>
   </div>
 </footer>
 
@@ -498,11 +498,13 @@ details p{padding:0 0 16px;color:var(--mute);max-width:62ch}
     const gen = document.querySelector('input[name=genero]:checked').value;
     document.getElementById('dn').textContent = (gen === 'a' ? 'da ' : 'do ') + nome.value.trim();
     if (pay) pay.href = payUrl(gen, nome.value.trim(), email.value.trim());
+    if (pay && !pay.dataset.px) { pay.dataset.px = 1; pay.addEventListener('click', () => { if (window.rpTrack) rpTrack('InitiateCheckout', { value: 9.99, currency: 'EUR' }); }); }
     form.style.display = 'none';
     done.style.display = 'block';
     done.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
   });
 }
 </script>
+<script src="px.js" defer></script>
 </body>
 </html>
