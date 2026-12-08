@@ -2,7 +2,7 @@
    O píxel só carrega depois de a pessoa aceitar. Não enviamos à Meta o nome da criança nem o email:
    só que houve uma visita, um clique em pagar e uma compra (valor 9,99 €). */
 (function () {
-  var PIXEL_ID = '';
+  var PIXEL_ID = '1182380737799967';
   var KEY = 'rp_cookies';
   var queue = [];
   var loaded = false;
