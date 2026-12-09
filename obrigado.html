@@ -41,7 +41,7 @@ a{color:var(--red)}
   if (done) return;
   var send = function () {
     if (!window.rpTrack) return;
-    rpTrack('Purchase', { value: 9.99, currency: 'EUR' }, sid ? { eventID: sid } : undefined);
+    rpTrack('Purchase', { value: new URLSearchParams(location.search).get('p') === 'c' ? 17.99 : 9.99, currency: 'EUR' }, sid ? { eventID: sid } : undefined);
     try { localStorage.setItem(k, '1'); } catch (e) {}
   };
   if (document.readyState === 'complete') send(); else addEventListener('load', send);

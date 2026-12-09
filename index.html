@@ -306,6 +306,12 @@ textarea{min-height:90px;resize:vertical}
 .err{color:#c0262f;font-size:14px;display:none}
 .f.bad .err{display:block}.f.bad input{border-color:#c0262f}
 .urg{margin:0;padding:14px 16px;border-radius:14px;background:light-dark(#fdf0f0,#2a1517);color:light-dark(#7c121a,#ffb3b7);font-weight:500;font-size:15px}.urg:empty{display:none}
+.pk{display:grid;gap:12px}
+.pkc{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start;padding:16px 18px;border:1px solid light-dark(#d9cbbb,#4a403e);border-radius:16px;background:var(--bg);font-weight:400;cursor:pointer;transition:border-color .2s ease,box-shadow .2s ease}
+.pkc input{width:20px;height:20px;min-height:0;margin-top:3px;accent-color:var(--red)}
+.pkc b{font:400 21px/1.2 Besley,serif}.pkc em{font-style:normal;font-weight:600;color:var(--red);margin-left:6px}
+.pkc small{display:block;margin-top:4px;font-size:15px;line-height:1.45;color:var(--mute)}
+.pkc:has(input:checked){border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
 .send{background:var(--red);color:#fff;width:100%;font-size:18px;min-height:58px}
 .send:hover{background:var(--red2)}
 .done{display:none;text-align:center;padding:40px 24px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
@@ -336,6 +342,13 @@ textarea{min-height:90px;resize:vertical}
         </div>
       </fieldset>
 
+      <fieldset>
+        <legend>O que queres receber</legend>
+        <div class="pk" role="radiogroup" aria-label="Pacote">
+          <label class="pkc"><input type="radio" name="pacote" value="v" checked><span><b>Vídeo</b> <em>9,99 €</em><small>O vídeo do Pai Natal com o nome, para ver no telemóvel e partilhar.</small></span></label>
+          <label class="pkc"><input type="radio" name="pacote" value="c"><span><b>Completo</b> <em>17,99 €</em><small>O vídeo, uma versão para a televisão, um áudio de boa noite do Pai Natal com o nome (cerca de 1 minuto) e o Certificado do Polo Norte para imprimir.</small></span></label>
+        </div>
+      </fieldset>
 
       <fieldset>
         <legend>Para onde enviamos</legend>
@@ -352,13 +365,13 @@ textarea{min-height:90px;resize:vertical}
 
       <figure class="cert" id="certBox"><img src="img/certificado.webp" alt="Exemplo do Certificado Oficial do Polo Norte com o nome Tomás" loading="lazy" width="900" height="636"><figcaption>Oferta até 14/12: o Certificado do Polo Norte com o nome, para imprimir</figcaption></figure>
       <p class="urg" id="urg"></p>
-      <button class="btn send" type="submit">Continuar · <span class="pr">9,99 €</span></button>
+      <button class="btn send" type="submit">Continuar · <span class="prSel">9,99 €</span></button>
     </form>
 
     <div class="done" id="done" role="status" aria-live="polite">
       <h3>Já temos a carta <span id="dn"></span></h3>
       <p>Falta só o pagamento. Assim que estiver feito, o Pai Natal começa a gravar e o vídeo chega ao teu email.</p>
-      <a class="btn" href="#" id="pay">Pagar <span class="pr">9,99 €</span></a>
+      <a class="btn" href="#" id="pay">Pagar <span class="prSel">9,99 €</span></a>
     </div>
   </div>
 </section>
@@ -406,11 +419,14 @@ details p{padding:0 0 16px;color:var(--mute);max-width:62ch}
   /* Quando a página estiver no domínio, ENDPOINT recebe o URL do Google Apps Script que grava na folha do Drive,
      e PAY_URL o link de pagamento. Vazios, o formulário só mostra a confirmação (pré-visualização). */
   const ENDPOINT = '';
-  const PAY = 'https://buy.stripe.com/fZu14p0PB4qhgrFgl4fQI01';   // 9,99 €
+  const PAY = 'https://buy.stripe.com/fZu14p0PB4qhgrFgl4fQI01';   // 9,99 € (vídeo)
+  const PAY_C = 'https://buy.stripe.com/28E6oJfKv0a1dftecWfQI02'; // 17,99 € (Completo)
+  const pacote = () => (document.querySelector('input[name=pacote]:checked') || {}).value === 'c' ? 'c' : 'v';
+  const valor = () => pacote() === 'c' ? 17.99 : 9.99;
   // O nome e o género seguem para o Stripe em client_reference_id (hex de "o|Nome" em UTF-8)
   function refHex(gen, nome) { return Array.from(new TextEncoder().encode(gen + '|' + nome)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 200); }
   function payUrl(gen, nome, email) {
-    return PAY + '?client_reference_id=' + refHex(gen, nome) + '&prefilled_email=' + encodeURIComponent(email);
+    return (pacote() === 'c' ? PAY_C : PAY) + '?client_reference_id=' + refHex(gen, nome) + '&prefilled_email=' + encodeURIComponent(email);
   }
   const FECHO = new Date(2026, 11, 23, 23, 59, 59);
   /* Oferta real: pedidos pagos até 14/12 às 23:59 levam o Certificado do Polo Norte. Depois desta data a oferta desaparece sozinha. */
@@ -446,13 +462,16 @@ details p{padding:0 0 16px;color:var(--mute);max-width:62ch}
     const vg = document.getElementById('vagas');
     if (vg) vg.textContent = `Faltam ${dNatal} dias para o Natal. O vídeo chega normalmente em menos de dois dias, e o teu filho pode vê-lo todos os dias até lá.`;
     const urg = document.getElementById('urg');
-    if (urg) urg.textContent = bonus ? 'Pedidos pagos até 14 de dezembro levam também o Certificado do Polo Norte com o nome, para imprimir.' : `Faltam ${t.d} dias para fecharmos os pedidos de Natal.`;
+    if (urg) urg.textContent = pacote() === 'c' ? 'O Completo inclui sempre o Certificado do Polo Norte com o nome, para imprimir.' : bonus ? 'Pedidos pagos até 14 de dezembro levam também o Certificado do Polo Norte com o nome, para imprimir.' : `Faltam ${t.d} dias para fecharmos os pedidos de Natal.`;
     const cb = document.getElementById('certBox');
-    if (cb) cb.style.display = bonus ? '' : 'none';
+    if (cb) { cb.style.display = (bonus || pacote() === 'c') ? '' : 'none'; const fc = cb.querySelector('figcaption'); if (fc) fc.textContent = pacote() === 'c' ? 'Incluído no Completo: o Certificado do Polo Norte com o nome, para imprimir' : 'Oferta até 14/12: o Certificado do Polo Norte com o nome, para imprimir'; }
     const dt = document.getElementById('dockT');
     if (dt) dt.textContent = bonus ? '+ certificado até 14/12' : 'fecha a 23/12 · faltam ' + t.d + ' dias';
   }
   tick(); setInterval(tick, 1000);
+  const prSel = () => document.querySelectorAll('.prSel').forEach(e => e.textContent = pacote() === 'c' ? '17,99 €' : '9,99 €');
+  document.querySelectorAll('input[name=pacote]').forEach(r => r.addEventListener('change', () => { prSel(); tick(); }));
+  prSel();
   const dock = document.getElementById('dock'), hero = document.querySelector('.hero'), pedir = document.getElementById('pedir');
   if (dock && 'IntersectionObserver' in window) {
     let heroOn = true, formOn = false;
@@ -527,7 +546,7 @@ details p{padding:0 0 16px;color:var(--mute);max-width:62ch}
     const gen = document.querySelector('input[name=genero]:checked').value;
     document.getElementById('dn').textContent = (gen === 'a' ? 'da ' : 'do ') + nome.value.trim();
     if (pay) pay.href = payUrl(gen, nome.value.trim(), email.value.trim());
-    if (pay && !pay.dataset.px) { pay.dataset.px = 1; pay.addEventListener('click', () => { if (window.rpTrack) rpTrack('InitiateCheckout', { value: 9.99, currency: 'EUR' }); }); }
+    if (pay && !pay.dataset.px) { pay.dataset.px = 1; pay.addEventListener('click', () => { if (window.rpTrack) rpTrack('InitiateCheckout', { value: valor(), currency: 'EUR' }); }); }
     ev1('3-carregou-continuar');
     form.style.display = 'none';
     done.style.display = 'block';
