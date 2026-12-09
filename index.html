@@ -131,7 +131,6 @@ p{margin:0}
           <p class="cl-t" id="clT">Os pedidos fecham a 23 de dezembro</p>
           <div class="cl-n"><span><b id="cd">--</b>dias</span><span><b id="ch">--</b>horas</span><span><b id="cm">--</b>min</span><span><b id="cs">--</b>seg</span></div>
           <p class="cl-v" id="vagas"></p>
-          <div class="meter" id="meter"><i id="meterI"></i></div>
         </div>
       </div>
       <div class="env" id="env" role="img" aria-label="Envelope do Polo Norte que se abre e mostra uma carta para o Tomás">
@@ -327,6 +326,7 @@ textarea{min-height:90px;resize:vertical}
         </div>
       </fieldset>
 
+      <figure class="cert" id="certBox"><img src="img/certificado.webp" alt="Exemplo do Certificado Oficial do Polo Norte com o nome Tomás" loading="lazy" width="620" height="877"><figcaption>Oferta até 14/12: o Certificado do Polo Norte com o nome, para imprimir</figcaption></figure>
       <p class="urg" id="urg"></p>
       <button class="btn send" type="submit">Continuar · <span class="pr">9,99 €</span></button>
     </form>
@@ -363,6 +363,7 @@ details p{padding:0 0 16px;color:var(--mute);max-width:62ch}
 </section>
 
 <style>
+.cert{margin:8px auto 14px;max-width:260px;text-align:center}.cert img{width:100%;height:auto;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.18);transform:rotate(-1.5deg)}.cert figcaption{font-size:14px;color:var(--mute);margin-top:10px}
 .foot{background:var(--red2);color:rgba(255,255,255,.85);padding:40px 0;font-size:15px}
 .foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
 .foot a{color:#fff}
@@ -386,11 +387,10 @@ details p{padding:0 0 16px;color:var(--mute);max-width:62ch}
   function payUrl(gen, nome, email) {
     return PAY + '?client_reference_id=' + refHex(gen, nome) + '&prefilled_email=' + encodeURIComponent(email);
   }
-  /* Vagas reais: VAGAS_TOTAIS é o máximo de recados que fazemos este Natal;
-     VAGAS_USADAS é atualizado com o número real de pedidos pagos. */
-  const VAGAS_TOTAIS = 150;
-  const VAGAS_USADAS = 0;
   const FECHO = new Date(2026, 11, 23, 23, 59, 59);
+  /* Oferta real: pedidos pagos até 14/12 às 23:59 levam o Certificado do Polo Norte. Depois desta data a oferta desaparece sozinha. */
+  const BONUS = new Date(2026, 11, 14, 23, 59, 59);
+  const NATAL = new Date(2026, 11, 25, 0, 0, 0);
   const preco = '9,99 €';
   document.querySelectorAll('.pr').forEach(e => e.textContent = preco);
   document.querySelectorAll('.prnote').forEach(e => e.textContent = 'Recebes o vídeo por email');
@@ -406,18 +406,26 @@ details p{padding:0 0 16px;color:var(--mute);max-width:62ch}
   const fmt = ms => { const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), sc = Math.floor(ms % 6e4 / 1e3); return { d, h, m, sc }; };
   function tick() {
     const now = new Date();
-    const t = fmt(Math.max(0, FECHO - now));
+    const bonus = now < BONUS;
+    const alvo = bonus ? BONUS : FECHO;
+    const t = fmt(Math.max(0, alvo - now));
+    const dNatal = Math.max(0, Math.ceil((NATAL - now) / 864e5));
     document.getElementById('cd').textContent = t.d;
     document.getElementById('ch').textContent = pad(t.h);
     document.getElementById('cm').textContent = pad(t.m);
     document.getElementById('cs').textContent = pad(t.sc);
-    const r = t;
-    document.getElementById('barT').textContent = (r.d ? r.d + 'd ' : '') + pad(r.h) + 'h ' + pad(r.m) + 'm ' + pad(r.sc) + 's';
-    document.getElementById('barMsg').innerHTML = '<b>Últimos dias:</b> os pedidos fecham a 23 de dezembro';
+    const clT = document.getElementById('clT');
+    if (clT) clT.textContent = bonus ? 'A oferta do Certificado do Polo Norte acaba em' : 'Os pedidos fecham a 23 de dezembro';
+    document.getElementById('barT').textContent = (t.d ? t.d + 'd ' : '') + pad(t.h) + 'h ' + pad(t.m) + 'm ' + pad(t.sc) + 's';
+    document.getElementById('barMsg').innerHTML = bonus ? '<b>Até 14/12:</b> oferta do Certificado do Polo Norte com o nome' : '<b>Últimos dias:</b> os pedidos fecham a 23 de dezembro';
+    const vg = document.getElementById('vagas');
+    if (vg) vg.textContent = `Faltam ${dNatal} dias para o Natal. O vídeo chega normalmente em menos de dois dias, e o teu filho pode vê-lo todos os dias até lá.`;
     const urg = document.getElementById('urg');
-    if (urg) urg.textContent = `Faltam ${t.d} dias para fecharmos os pedidos de Natal.`;
-    const dt =document.getElementById('dockT');
-    if (dt) dt.textContent = 'fecha a 23/12 · faltam ' + t.d + ' dias';
+    if (urg) urg.textContent = bonus ? 'Pedidos pagos até 14 de dezembro levam também o Certificado do Polo Norte com o nome, para imprimir.' : `Faltam ${t.d} dias para fecharmos os pedidos de Natal.`;
+    const cb = document.getElementById('certBox');
+    if (cb) cb.style.display = bonus ? '' : 'none';
+    const dt = document.getElementById('dockT');
+    if (dt) dt.textContent = bonus ? '+ certificado até 14/12' : 'fecha a 23/12 · faltam ' + t.d + ' dias';
   }
   tick(); setInterval(tick, 1000);
   const dock = document.getElementById('dock'), hero = document.querySelector('.hero'), pedir = document.getElementById('pedir');
@@ -427,18 +435,6 @@ details p{padding:0 0 16px;color:var(--mute);max-width:62ch}
     new IntersectionObserver(e => { heroOn = e[0].isIntersecting; upd(); }).observe(hero);
     new IntersectionObserver(e => { formOn = e[0].isIntersecting; upd(); }, { threshold: .15 }).observe(pedir);
   }
-  function vagas(usadas) {
-    const livres = VAGAS_TOTAIS - usadas;
-    const vg = document.getElementById('vagas');
-    if (vg) vg.textContent = livres <= 0 ? 'Este Natal já não temos vagas. Obrigado a todas as famílias.'
-      : usadas > 0 ? `Só fazemos ${VAGAS_TOTAIS} recados este Natal. Restam ${livres}.`
-      : `Só fazemos ${VAGAS_TOTAIS} recados este Natal, para cada um ser feito com cuidado.`;
-    if (usadas > 0) { document.getElementById('meter').style.display = 'block'; document.getElementById('meterI').style.width = Math.min(100, usadas / VAGAS_TOTAIS * 100) + '%'; }
-  }
-  vagas(VAGAS_USADAS);
-  /* Contador real: quando a folha de pedidos estiver ligada, o número vem dos pedidos pagos e desce sozinho a cada venda. */
-  if (ENDPOINT) fetch(ENDPOINT + '?contar=pagos').then(r => r.json()).then(j => { if (Number.isFinite(j.pagos)) vagas(j.pagos); }).catch(() => {});
-
   const lights = document.getElementById('lights');
   if (lights) {
     const cols = ['#ff5a5f', '#ffd27a', '#5fd1a0', '#ffe9c7'];
