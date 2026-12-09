@@ -481,6 +481,14 @@ details p{padding:0 0 16px;color:var(--mute);max-width:62ch}
 
   function mark(id, ok) { document.getElementById(id).classList.toggle('bad', !ok); return ok; }
 
+  /* Funil (GoatCounter, sem cookies): vídeo de exemplo, início do formulário, continuar, pagar */
+  const ev = (name) => { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: name, title: name, event: true }); } catch (err) {} };
+  const once = {};
+  const ev1 = (name) => { if (!once[name]) { once[name] = 1; ev(name); } };
+  const vex = document.getElementById('vex');
+  if (vex) vex.addEventListener('play', () => ev1('1-viu-video-exemplo'));
+  form.addEventListener('focusin', () => ev1('2-comecou-formulario'));
+  if (pay) pay.addEventListener('click', () => ev1('4-clicou-pagar'));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = document.getElementById('email');
@@ -495,6 +503,7 @@ details p{padding:0 0 16px;color:var(--mute);max-width:62ch}
     document.getElementById('dn').textContent = (gen === 'a' ? 'da ' : 'do ') + nome.value.trim();
     if (pay) pay.href = payUrl(gen, nome.value.trim(), email.value.trim());
     if (pay && !pay.dataset.px) { pay.dataset.px = 1; pay.addEventListener('click', () => { if (window.rpTrack) rpTrack('InitiateCheckout', { value: 9.99, currency: 'EUR' }); }); }
+    ev1('3-carregou-continuar');
     form.style.display = 'none';
     done.style.display = 'block';
     done.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
@@ -502,5 +511,6 @@ details p{padding:0 0 16px;color:var(--mute);max-width:62ch}
 }
 </script>
 <script src="px.js" defer></script>
+<script data-goatcounter="https://recadodopainatal.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
